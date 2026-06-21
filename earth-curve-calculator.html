@@ -522,9 +522,11 @@
       <text id="d1Text" x="285" y="540" data-desktop-y="240" fill="var(--d1)" font-weight="bold" text-anchor="middle">d1</text>
     </svg>
   </div>
+
   <footer>
     <span data-i18n="credit">Inspired by</span> <a href="https://dizzib.github.io/earth/curve-calc/index.html" target="_blank">dizzib</a>
   </footer>
+
   <script>
     (() => {
       /*
@@ -534,6 +536,7 @@
       */
 
       // --- Storage
+
       let memoryStorage = {};
 
       const hasLocalStorage = (() => {
@@ -691,8 +694,6 @@
 	    const isMetric = (unit) => unit === 'metric';
 
       const getUnits = (unit) => ({
-        //height: isMetric(unit) ? t('meters') : t('feet'),
-        //distance: isMetric(unit) ? t('km') : t('miles'),
         height: isMetric(unit) ? 'meters' : 'feet',
         distance: isMetric(unit) ? 'km' : 'miles',
       });
@@ -717,7 +718,6 @@
 
         const h0 = h0Raw ?? DEFAULT_H0;
         const d0 = d0Raw ?? DEFAULT_D0;
-
 
         return {
           unit,
@@ -833,6 +833,7 @@
       const onH0Input = debounce(() => {
         if (setH0FromInput()) calculate();
       });
+
       const onD0Input = debounce(() => {
         if (setD0FromInput()) calculate();
       });
@@ -840,6 +841,7 @@
       h0Input.addEventListener('input', () => {
         onH0Input();
       });
+
       d0Input.addEventListener('input', () => {
         onD0Input();
       });
@@ -872,11 +874,14 @@
       // --- Graph layout
 
       const graphElements = document.querySelectorAll('#graph *');
+
       const attrMobile = 'mobile';
       const attrDesktop = 'desktop';
+
       const attrMap = {
         viewbox: 'viewBox',
       };
+
       const realAttribute = (attr) => attrMap[attr] ?? attr;
 
       const setDataMobileAttributes = () => {
