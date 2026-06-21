@@ -3,11 +3,6 @@
 <head>
   <meta charset="utf-8">
   <title data-i18n="title">Earth Curve Calculator</title>
-  <script>
-    if (localStorage.getItem('theme') === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
-  </script>
   <style>
     :root {
       color-scheme: light;
@@ -124,7 +119,7 @@
       border: 0;
     }
     body {
-      font: 1.5em/1.5 Arial, Calibri, Verdana, sans-serif;
+      font: 2em/1.5 Arial, Calibri, Verdana, sans-serif;
       background-color: var(--body-bg);
       color: var(--text);
       transition: background-color var(--time), color var(--time), font-size var(--time);
@@ -346,9 +341,9 @@
       padding: .25rem 1rem .5rem;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 981px) {
       body {
-        font-size: 1.25em;
+        font-size: 1.5em;
       }
     }
     @media (min-width: 1200px) {
@@ -525,6 +520,41 @@
   </footer>
   <script>
     (() => {
+      /*
+      window.onerror = (...args) => {
+        alert(args.join("\n"));
+      };
+      */
+
+      // --- Storage
+      let memoryStorage = {};
+
+      const hasLocalStorage = (() => {
+        try {
+          const key = '__test__';
+          localStorage.setItem(key, '1');
+          localStorage.removeItem(key);
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+
+      const storage = {
+        get(key) {
+          return hasLocalStorage
+            ? localStorage.getItem(key)
+            : (memoryStorage[key] ?? null);
+        },
+        set(key, value) {
+          if (hasLocalStorage) {
+            localStorage.setItem(key, value);
+          } else {
+            memoryStorage[key] = value;
+          }
+        },
+      };
+
       // --- Internationalization
 
       const translations = {
@@ -582,7 +612,7 @@
           return urlLang;
         }
 
-        const savedLang = localStorage.getItem('lang');
+        const savedLang = storage.get('lang');
         if (isSupportedLanguage(savedLang)) {
           return savedLang;
         }
@@ -704,7 +734,9 @@
           url.searchParams.delete('refr');
         }
         url.searchParams.set('lang', lang);
-        history.replaceState(null, '', url);
+        try {
+          history.replaceState(null, '', url);
+        } catch {}
       };
 
       const validateInput = (input, ok) => {
@@ -820,7 +852,7 @@
       langSelect.addEventListener('change', () => {
         lang = langSelect.value;
 
-        localStorage.setItem('lang', lang);
+        storage.set('lang', lang);
 
         renderResults();
         translatePage();
@@ -855,7 +887,7 @@
         });
       };
 
-      const isMobile = window.matchMedia('(max-width: 899px)');
+      const isMobile = window.matchMedia('(max-width: 980px)');
 
       const applyLayout = () => {
         const name = isMobile.matches ? attrMobile : attrDesktop;
@@ -881,7 +913,7 @@
       const themeBtn = document.getElementById('theme-btn');
 
       const getInitialTheme = () => {
-        const saved = localStorage.getItem('theme');
+        const saved = storage.get('theme');
         if (saved === 'dark') return true;
         if (saved === 'light') return false;
         return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -890,7 +922,7 @@
 
       const renderTheme = () => {
         document.documentElement.classList.toggle('dark', dark);
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        storage.set('theme', dark ? 'dark' : 'light');
       };
 
       themeBtn.addEventListener('click', () => {
