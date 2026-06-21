@@ -14,7 +14,7 @@ This project is an adaptation inspired by the original Earth Curve Calculator by
 
 ## Run
 
-Open `index.html` in a modern browser. No build step or external dependency is required.
+Open `earth-curve-calculator.html` in a modern browser. No build step or external dependency is required.
 
 ## Notes
 
