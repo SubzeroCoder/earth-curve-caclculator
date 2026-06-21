@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html data-i18n-lang="lang">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="title">Earth Curve Calculator</title>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --time: 500ms;
+
+      --selection-bg: darkturquoise;
+      --selection-text: snow;
+
+      --sphere-start: #c3d6ed;
+      --sphere-end: #2674ce;
+      --sun-start: #ffd380;
+      --sun-end: #fff280;
+      --moon-main: #95799e;
+      --moon-crater: #614f67;
+
+      --body-bg: #fff;
+      --form-bg: #f8f8f8;
+      --text: #333;
+      --text-error: #c00;
+      --input-bg: #fff;
+      --input-off-bg: #f0f0f0;
+      --input-off-text: #777;
+      --input-brd: #ccc;
+      --input-brd-error: #c00;
+      --input-bxshdw: #ddd;
+      --switch-off-bg: #f0f0f0;
+      --switch-on-bg: #fff;
+      --switch-off-bullet: #ddd;
+      --switch-on-bullet: #777;
+
+      --d0: #bf196b;
+      --d1: #8c19bf;
+      --h0: #1969bf;
+      --h1: #19bf58;
+      --sky-start: #d2eaed;
+      --sky-end: #fff;
+      --earth-start: #fff;
+      --earth-mid: #f4f0e6;
+      --earth-end: #bfb08b;
+      --horizon-line: #333;
+      --horizon-arrow: #666;
+      --horizon-text: #333;
+      --target-text: #333;
+      --vertical-line: #aaa;
+    }
+    :root.dark {
+      color-scheme: dark;
+
+      --selection-bg: snow;
+      --selection-text: darkturquoise;
+
+      --sphere-start: #c3edd8;
+      --sphere-end: #25cf7a;
+      --sun-start: #ffa600;
+      --sun-end: #ffe500;
+      --moon-main: #cab2d2;
+      --moon-crater: #a98cb2;
+
+      --body-bg: #2f2f2f;
+      --form-bg: #282828;
+      --text: #eee;
+      --text-error: #e27777;
+      --input-bg: #2f2f2f;
+      --input-off-bg: #444;
+      --input-off-text: #999;
+      --input-brd: #666;
+      --input-brd-error: #e27777;
+      --input-bxshdw: #555;
+      --switch-off-bg: #444;
+      --switch-on-bg: #2f2f2f;
+      --switch-off-bullet: #666;
+      --switch-on-bullet: #eee;
+
+      --d0: #ea3f94;
+      --d1: #cb8be7;
+      --h0: #4896ea;
+      --h1: #19bf58;
+      --sky-start: #293654;
+      --sky-end: #666e6f;
+      --earth-start: #898c87;
+      --earth-mid: #7a7873;
+      --earth-end: #2f322d;
+      --horizon-line: #ccc;
+      --horizon-arrow: #999;
+      --horizon-text: #eee;
+      --target-text: #eee;
+      --vertical-line: #777;
+    }
+
+    .c-color-d0 {color: var(--d0); transition: color var(--time);}
+    .c-color-d1 {color: var(--d1); transition: color var(--time);}
+    .c-color-h0 {color: var(--h0); transition: color var(--time);}
+    .c-color-h1 {color: var(--h1); transition: color var(--time);}
+
+    .fw-bold {font-weight:bold;}
+	
+    .visually-hidden {
+      clip: rect(1px, 1px, 1px, 1px);
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+
+    ::selection {
+      background-color: var(--selection-bg);
+      color: var(--selection-text);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    body {
+      font: 1.5em/1.5 Arial, Calibri, Verdana, sans-serif;
+      background-color: var(--body-bg);
+      color: var(--text);
+      transition: background-color var(--time), color var(--time), font-size var(--time);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      margin: .5rem 0;
+      font-size: 2em;
+      line-height: 1.25;
+      font-weight: normal;
+      text-align: center;
+    }
+
+    #theme-selector {
+      margin: 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 7rem;
+    }
+    #theme-btn {
+      font-size: 1.25rem;
+      cursor: pointer;
+      user-select: none;
+	    background: none;
+      transition: background-color var(--time);
+    }
+    #theme-btn svg {
+      display: block;
+      width: 2.5rem;
+      height: 2.5rem;
+      overflow: visible;
+    }
+    #theme-btn circle,
+    #theme-btn stop {
+      transition: all var(--time);
+    }
+
+    #lang-selector {
+      margin: 0 1rem;
+      width: 7rem;
+      display: flex;
+      align-items: center;
+      column-gap: 0.25rem;
+      order: -1;
+      font-size: 1.25rem;
+    }
+    #lang-selector svg {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+      overflow: visible;
+    }
+    #lang-selector stop {
+      transition: all var(--time);
+    }
+    select {
+      font-size: .875rem;
+      padding: 0.25rem;
+      background-color: var(--form-bg);
+      color: var(--text);
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--time), color var(--time);
+    }
+    option {
+      padding: .25rem .5rem;
+    }
+
+    .form {
+      background-color: var(--form-bg);
+      padding: 1em;
+      transition: background-color var(--time);
+    }
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      row-gap: 1em;
+      border: 0;
+    }
+    .form-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      column-gap: 1rem;
+    }
+    .field {
+      width: 50%;
+      text-align: left;
+    }
+    label.input-text, .fake-label {
+      width: 50%;
+      display: inline-block;
+      text-align: right;
+    }
+    label.input-text {
+      padding-top: .35rem;
+    }
+    label.input-radio {
+      border: 1px solid var(--input-brd);
+      padding: .25rem .5rem;
+      border-radius: 3px;
+      background-color: var(--input-off-bg);
+      color: var(--input-off-text);
+      cursor: pointer;
+      transition: background-color var(--time), color var(--time), border-color var(--time);
+    }
+    input[type="radio"]:checked + label {
+      background-color: var(--input-bg);
+      color: var(--text);
+      transition: background-color var(--time), color var(--time), border-color var(--time);
+    }
+    input {
+      width: 7rem;
+      font-size: inherit;
+      border: 1px solid var(--input-brd);
+      padding: .5rem;
+      border-radius: 3px;
+      outline: 0;
+      background-color: var(--input-bg);
+      color: var(--text);
+      transition: background-color var(--time), color var(--time), border-color var(--time);
+    }
+    input:focus {box-shadow: 0 0 .75rem var(--input-bxshdw);}
+    input.invalid {border-color: var(--input-brd-error);}
+    .error {
+      color: var(--text-error);
+      font-size: .875rem;
+    }
+    input[role="switch"] {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      position: relative;
+      font-size: inherit;
+      width: 1.25em;
+      height: 0.5em;
+      box-sizing: content-box;
+      border: 1px solid var(--input-brd);
+      border-radius: 1em;
+      vertical-align: text-bottom;
+      margin: .25em auto 0;
+      cursor: pointer;
+      color: inherit;
+      background-color: var(--switch-off-bg);
+      transition: background-color var(--time), border-color var(--time);
+    }
+    input[role="switch"]:checked {
+      background-color: var(--switch-on-bg);
+      transition: background-color var(--time), border-color var(--time);
+    }
+    input[role="switch"]::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(0, -50%);
+      box-sizing: border-box;
+      aspect-ratio: 1;
+      height: 0.75em;
+      margin: 0 0.25em;
+      border: 1px solid;
+      border-radius: 50%;
+      background-color: currentcolor;
+      color: var(--switch-off-bullet);
+      transition: left var(--time), color var(--time);
+    }
+    input[role="switch"]:checked::before {
+      left: 1rem;
+      color: var(--switch-on-bullet);
+    }
+    .k013 {
+      display: inline-block;
+      font-size: .875em;
+      margin-top: 0.5rem;
+      margin-left: 0.5rem;
+      vertical-align: top;
+    }
+    .result {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin: 1em 0;
+    }
+    .result > div {
+      display: block;
+      width: 50%;
+    }
+    .result > div:first-child {
+      text-align: right;
+    }
+    .result > div:last-child {
+      text-align: left;
+    }
+    #h1, #d1 {
+      font-weight: bold;
+      font-size: 1.25em;
+    }
+    #graph {
+      overflow: hidden;
+    }
+    #graph svg text,
+    #graph svg line,
+    #graph svg rect,
+    #graph svg path,
+    #graph svg stop {
+      transition: all var(--time);
+    }
+
+    footer {
+      font-size: .875em;
+      padding: .25rem 1rem .5rem;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        font-size: 1.25em;
+      }
+    }
+    @media (min-width: 1200px) {
+      body {
+        font-size: 1em;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 data-i18n="title">Earth Curve Calculator</h1>
+
+    <div id="theme-selector">
+      <button id="theme-btn" data-i18n-title="toggleDarkMode" data-i18n-aria-label="toggleDarkMode">
+        <svg viewBox="0 0 100 100">
+          <!-- sun -->
+          <radialGradient id="sunGradient" gradientUnits="userSpaceOnUse" cx="40" cy="50" r="35">
+            <stop offset="0%" stop-color="var(--sun-start)"/>
+            <stop offset="100%" stop-color="var(--sun-end)"/>
+          </radialGradient>
+          <circle r="25" cx="40" cy="50" fill="url(#sunGradient)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(30, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(-30, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(-60, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(-90, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(-120, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(-150, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(180, 40, 50)"/>
+          <line x1="40" y1="15" x2="40" y2="20" stroke="url(#sunGradient)" stroke-width="5" stroke-linecap="round" transform="rotate(150, 40, 50)"/>
+          <!-- moon -->
+          <circle r="25" cx="73" cy="50" fill="var(--moon-main)"/>
+          <circle r="9" cx="63" cy="50" fill="var(--moon-crater)"/>
+          <circle r="6" cx="73" cy="37" fill="var(--moon-crater)"/>
+          <circle r="3" cx="73" cy="60" fill="var(--moon-crater)"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="lang-selector">
+      <label for="lang" data-i18n-title="selectLanguage" data-i18n-aria-label="selectLanguage">
+        <svg viewBox="0 0 100 100">
+          <radialGradient id="sphereGradient" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="141">
+            <stop offset="0%" stop-color="var(--sphere-start)"/>
+            <stop offset="100%" stop-color="var(--sphere-end)"/>
+          </radialGradient>
+          <circle r="45" cx="50" cy="50" fill="none" stroke="url(#sphereGradient)" stroke-width="5"/>
+          <line x1="5" y1="50" x2="95" y2="50" stroke="url(#sphereGradient)" stroke-width="5"/>
+          <path d="M 10 30 A 10 1 0 1 0 90 30" stroke="url(#sphereGradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M 90 70 A 10 1 0 1 0 10 70" stroke="url(#sphereGradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <line x1="50" y1="5" x2="50" y2="95" stroke="url(#sphereGradient)" stroke-width="5"/>
+          <path d="M 50 5 A 5 10 0 1 0 50 95" stroke="url(#sphereGradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M 50 95 A 5 10 0 1 0 50 5" stroke="url(#sphereGradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="form">
+    <fieldset>
+      <div class="form-group">
+        <div class="fake-label">Units</div>
+        <div class="field">
+          <input type="radio" class="visually-hidden" name="unit" id="unit-metric" value="metric" checked>
+          <label class="input-radio" for="unit-metric" data-i18n="metric">Metric</label>
+          <input type="radio" class="visually-hidden" name="unit" id="unit-imperial" value="imperial">
+          <label class="input-radio" for="unit-imperial" data-i18n="imperial">Imperial</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="input-text" for="h0">
+          <span class="fw-bold c-color-h0">h0</span> = <span data-i18n="eyeHeight">Eye height</span>
+        </label>
+        <div class="field">
+          <input name="h0" id="h0" inputmode="decimal" autocomplete="off" aria-describedby="h0error">
+          <span id="h0-unit" data-i18n="meters">meters</span>
+	        <div class="error visually-hidden" id="h0error" role="alert" data-i18n="positiveNumberRequired">Positive number required</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="input-text" for="d0">
+          <span class="fw-bold c-color-d0">d0</span> = <span data-i18n="targetDistance">Target distance</span>
+        </label>
+        <div class="field">
+          <input name="d0" id="d0" inputmode="decimal" autocomplete="off" aria-describedby="d0error">
+          <span id="d0-unit" data-i18n="km">km</span>
+ 	        <div class="error visually-hidden" id="d0error" role="alert" data-i18n="positiveNumberRequired">Positive number required</div>
+       </div>
+      </div>
+      <div class="form-group">
+        <label class="input-text" for="refr">
+          <span data-i18n="atmosphericRefraction">Atmospheric refraction</span>
+        </label>
+        <div class="field">
+          <span><input type="checkbox" name="refr" id="refr" value="1" role="switch"></span>
+          <span class="k013">k=0.13</span>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="result">
+    <div>
+      <span class="fw-bold c-color-h1">h1</span> = <span data-i18n="targetHiddenHeight">Target hidden height</span>
+    </div>
+    <div>
+      <span id="h1" aria-live="polite"></span> <span id="h1-unit" data-i18n="meters">meters</span>
+    </div>
+  </div>
+
+  <div class="result">
+    <div>
+      <span class="fw-bold c-color-d1">d1</span> = <span data-i18n="horizonDistance">Horizon distance</span>
+    </div>
+    <div>
+      <span id="d1" aria-live="polite"></span> <span id="d1-unit" data-i18n="km">km</span>
+    </div>
+  </div>
+
+  <div id="graph">
+    <svg id="drw" viewBox="0 0 800 800" data-desktop-viewbox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- sky -->
+      <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--sky-start)"/>
+        <stop offset="90%" stop-color="var(--sky-end)"/>
+      </linearGradient>
+      <rect id="skyRect" x="0" y="0" width="800" height="800" data-desktop-height="300" fill="url(#skyGradient)"></rect>
+      <!-- earth -->
+      <radialGradient id="earthGradient" gradientUnits="userSpaceOnUse" cx="400" cy="0" data-desktop-cy="-200" r="800">
+        <stop offset="0%" stop-color="var(--earth-start)"/>
+        <stop offset="45%" stop-color="var(--earth-mid)"/>
+        <stop offset="100%" stop-color="var(--earth-end)"/>
+      </radialGradient>
+      <rect id="earthRect" x="0" y="420" data-desktop-y="220" width="800" height="380" data-desktop-height="80" fill="url(#earthGradient)"></rect>
+      <path id="earthPath" d="M 0 420 q 400 -100 800 0" data-desktop-d="M 0 220 q 400 -100 800 0" fill="url(#earthGradient)"/>
+      <!-- horizon -->
+      <line id="horizonLine" x1="0" y1="370" data-desktop-y1="170" x2="800" y2="370" data-desktop-y2="170" stroke="var(--horizon-line)" stroke-width="2" data-desktop-stroke-width="1" stroke-dasharray="5,5"/>
+      <path id="horizonPath" d="M 400 270 L 400 360 L 407 350 M 400 360 L 393 350" data-desktop-d="M 400 120 L 400 160 L 407 150 M 400 160 L 393 150" stroke="var(--horizon-arrow)" stroke-width="2" data-desktop-stroke-width="1" fill="none" transform="rotate(15, 400, 370)" data-desktop-transform="rotate(35, 400, 170)"/>
+      <text id="horizonText" x="440" y="270" data-desktop-y="125" fill="var(--horizon-text)" data-i18n="horizon">Horizon</text>
+      <!-- boundaries -->
+      <line id="boundary1" x1="150" y1="0" x2="150" y2="800" data-desktop-y2="300" stroke="var(--vertical-line)" stroke-width="2" data-desktop-stroke-width="1"/>
+      <line id="boundary2" x1="400" y1="370" data-desktop-y1="170" x2="400" y2="800" data-desktop-y2="300" stroke="var(--vertical-line)" stroke-width="2" data-desktop-stroke-width="1"/>
+      <line id="boundary3" x1="750" y1="370" data-desktop-y1="170" x2="750" y2="0" stroke="var(--vertical-line)" stroke-width="2" data-desktop-stroke-width="1"/>
+      <!-- h0 -->
+      <path id="h0Path" d="M 150 390 L 150 370 L 145 375 M 150 370 L 155 375" data-desktop-d="M 150 190 L 150 170 L 145 175 M 150 170 L 155 175" transform="rotate(-10, 150, 370)" data-desktop-transform="rotate(-10, 150, 170)" stroke="var(--h0)" stroke-width="3" data-desktop-stroke-width="2" fill="none"/>
+      <text id="h0Text" x="140" y="390" data-desktop-y="190" fill="var(--h0)" font-weight="bold" text-anchor="end">h0</text>
+      <!-- h1 -->
+      <path id="h1Path" d="M 750 407 L 750 370 L 745 375 M 750 370 L 755 375" data-desktop-d="M 750 207 L 750 170 L 745 175 M 750 170 L 755 175" transform="rotate(10, 750, 370)" data-desktop-transform="rotate(10, 750, 170)" stroke="var(--h1)" stroke-width="3" data-desktop-stroke-width="2" fill="none"/>
+      <text id="h1Text" x="755" y="395" data-desktop-y="195" fill="var(--h1)" font-weight="bold">h1</text>
+      <text id="targetText" x="740" y="430" data-desktop-y="230" fill="var(--target-text)" text-anchor="end" data-i18n="target">Target</text>
+      <!-- d0 -->
+      <line id="d0Line" x1="150" y1="150" data-desktop-y1="75" x2="750" y2="150" data-desktop-y2="75" stroke="var(--d0)" stroke-width="2" data-desktop-stroke-width="1"/>
+      <path id="d0Path" d="M 155 145 L 150 150 L 155 155  M 745 145 L 750 150 L 745 155" data-desktop-d="M 155 70 L 150 75 L 155 80  M 745 70 L 750 75 L 745 80" stroke="var(--d0)" stroke-width="3" data-desktop-stroke-width="2" fill="none"/>
+      <text id="d0Text" x="450" y="140" data-desktop-y="65" fill="var(--d0)" font-weight="bold" text-anchor="middle">d0</text>
+      <!-- d1 -->
+      <line id="d1Line" x1="150" y1="550" data-desktop-y1="250" x2="400" y2="550" data-desktop-y2="250" stroke="var(--d1)" stroke-width="2" data-desktop-stroke-width="1"/>
+      <path id="d1Path" d="M 155 545 L 150 550 L 155 555  M 395 545 L 400 550 L 395 555" data-desktop-d="M 155 245 L 150 250 L 155 255  M 395 245 L 400 250 L 395 255" stroke="var(--d1)" stroke-width="3" data-desktop-stroke-width="2" fill="none"/>
+      <text id="d1Text" x="285" y="540" data-desktop-y="240" fill="var(--d1)" font-weight="bold" text-anchor="middle">d1</text>
+    </svg>
+  </div>
+  <footer>
+    <span data-i18n="credit">Inspired by</span> <a href="https://dizzib.github.io/earth/curve-calc/index.html" target="_blank">dizzib</a>
+  </footer>
+  <script>
+    (() => {
+      // --- Internationalization
+
+      const translations = {
+        en: {
+          lang: 'en',
+          locale: 'en-US',
+          title: 'Earth Curve Calculator',
+          toggleDarkMode: 'Toggle dark mode',
+          selectLanguage: 'Select a language',
+          eyeHeight: 'Eye height',
+          targetDistance: 'Target distance',
+          atmosphericRefraction: 'Atmospheric refraction',
+          targetHiddenHeight: 'Target hidden height',
+          horizonDistance: 'Horizon distance',
+          metric: 'Metric',
+          imperial: 'Imperial',
+          meters: 'meters',
+          feet: 'feet',
+          km: 'km',
+          miles: 'miles',
+          positiveNumberRequired: 'Positive number required',
+          horizon: 'Horizon',
+          target: 'Target',
+          credit: 'Inspired by',
+        },
+        fr: {
+          lang: 'fr',
+          locale: 'fr-FR',
+          title: 'Calculateur de courbure terrestre',
+          toggleDarkMode: 'Activer / désactiver le thème sombre',
+          selectLanguage: 'Sélectionner une langue',
+          eyeHeight: 'Hauteur de l’œil',
+          targetDistance: 'Distance de la cible',
+          atmosphericRefraction: 'Réfraction atmospherique',
+          targetHiddenHeight: 'Hauteur masquée de la cible',
+          horizonDistance: 'Distance à l’horizon',
+          metric: 'Métrique',
+          imperial: 'Impérial',
+          meters: 'mètres',
+          feet: 'pieds',
+          km: 'km',
+          miles: 'miles',
+          positiveNumberRequired: 'Nombre positif requis',
+          horizon: 'Horizon',
+          target: 'Cible',
+          credit: 'Inspiré par',
+        }
+      };
+
+      const isSupportedLanguage = lang => Object.hasOwn(translations, lang);
+
+      const getInitialLanguage = () => {
+        const urlLang = new URLSearchParams(location.search).get('lang');
+        if (isSupportedLanguage(urlLang)) {
+          return urlLang;
+        }
+
+        const savedLang = localStorage.getItem('lang');
+        if (isSupportedLanguage(savedLang)) {
+          return savedLang;
+        }
+
+        const browserLang = navigator.language.slice(0, 2);
+        if (isSupportedLanguage(browserLang)) {
+          return browserLang;
+        }
+
+        return 'en';
+      };
+
+      let lang = getInitialLanguage();
+
+      const t = key => translations[lang][key] ?? key;
+
+      const translatePage = () => {
+        document.querySelectorAll('*').forEach(el => {
+          [...el.attributes].forEach(attr => {
+            if (!attr.name.startsWith('data-i18n-')) return;
+
+            const target = attr.name.slice(10);
+            el.setAttribute(target, t(attr.value));
+          });
+
+          if (el.dataset.i18n) {
+            el.textContent = t(el.dataset.i18n);
+          }
+        });
+      };
+
+      translatePage();
+
+      // --- Calculator
+
+      const DEFAULT_H0 = 1.7;
+      const DEFAULT_D0 = 10;
+      const RADIUS = 6371;
+      const K_REFRACTION = 0.13;
+      const REGEX = /^\d+(\.\d+)?$/;
+
+      const mToFt  = m  => m * 3.28084;
+      const ftToM  = ft => ft / 3.28084;
+      const kmToMi = km => km * 0.621371;
+      const miToKm = mi => mi / 0.621371;
+
+      const langSelect  = document.getElementById('lang');
+      const unitBtns = document.querySelectorAll('input[name="unit"]');
+      const h0Input  = document.getElementById('h0');
+      const d0Input  = document.getElementById('d0');
+      const h1Output = document.getElementById('h1');
+      const d1Output = document.getElementById('d1');
+      const h0Unit = document.getElementById('h0-unit');
+      const h1Unit = document.getElementById('h1-unit');
+      const d0Unit = document.getElementById('d0-unit');
+      const d1Unit = document.getElementById('d1-unit');
+      const refr = document.getElementById('refr');
+
+      langSelect.value = lang;
+
+      const parsePositive = value => {
+        if (typeof value !== 'string') return null;
+        const normalized = value.replace(',', '.');
+        if (!REGEX.test(normalized)) return null;
+        const n = parseFloat(normalized);
+        return n > 0 ? n : null;
+      };
+	  
+	    const isMetric = (unit) => unit === 'metric';
+
+      const getUnits = (unit) => ({
+        //height: isMetric(unit) ? t('meters') : t('feet'),
+        //distance: isMetric(unit) ? t('km') : t('miles'),
+        height: isMetric(unit) ? 'meters' : 'feet',
+        distance: isMetric(unit) ? 'km' : 'miles',
+      });
+
+      const formatInput = (n, max = 6) =>
+        new Intl.NumberFormat(translations[lang]['locale'], {
+          maximumFractionDigits: max,
+        }).format(n);
+
+      const toDisplayH0 = (state) => isMetric(state.unit)
+        ? state.h0_m : mToFt(state.h0_m);
+
+      const toDisplayD0 = (state) => isMetric(state.unit)
+        ? state.d0_km : kmToMi(state.d0_km);
+
+      const readStateFromURL = () => {
+        const params = new URLSearchParams(location.search);
+        const unit = params.get('unit') === 'imperial' ? 'imperial' : 'metric';
+
+        const h0Raw = parsePositive(params.get('h0'));
+        const d0Raw = parsePositive(params.get('d0'));
+
+        const h0 = h0Raw ?? DEFAULT_H0;
+        const d0 = d0Raw ?? DEFAULT_D0;
+
+
+        return {
+          unit,
+          h0_m: isMetric(unit) ? h0 : ftToM(h0),
+          d0_km: isMetric(unit) ? d0 : miToKm(d0),
+          refr: params.has('refr'),
+        };
+      };
+
+      const state = readStateFromURL();
+
+      const syncURL = () => {
+        const url = new URL(location.href);
+        const round = n => Number(n.toFixed(6));
+        url.searchParams.set('h0', round(isMetric(state.unit) ? state.h0_m : mToFt(state.h0_m)));
+        url.searchParams.set('d0', round(isMetric(state.unit) ? state.d0_km : kmToMi(state.d0_km)));
+        url.searchParams.set('unit', state.unit);
+        if (state.refr) {
+          url.searchParams.set('refr', '');
+        } else {
+          url.searchParams.delete('refr');
+        }
+        url.searchParams.set('lang', lang);
+        history.replaceState(null, '', url);
+      };
+
+      const validateInput = (input, ok) => {
+        const field = input.closest('.field');
+        const error = field.querySelector('.error');
+
+        input.classList.toggle('invalid', !ok);
+        input.setAttribute('aria-invalid', String(!ok));
+        input.setAttribute('aria-describedby', error.id);
+        error.classList.toggle('visually-hidden', ok);
+      };
+
+      const renderInputs = () => {
+        const units = getUnits(state.unit);
+
+        unitBtns.forEach(btn => {
+          btn.checked = btn.value === state.unit;
+        });
+
+        h0Input.value = toDisplayH0(state);
+        d0Input.value = toDisplayD0(state);
+
+        h0Unit.textContent = t(units.height);
+        h0Unit.dataset.i18n = units.height;
+        h1Unit.textContent = t(units.height);
+        h1Unit.dataset.i18n = units.height;
+        d0Unit.textContent = t(units.distance);
+        d0Unit.dataset.i18n = units.distance;
+        d1Unit.textContent = t(units.distance);
+        d1Unit.dataset.i18n = units.distance;
+
+        refr.checked = state.refr;
+      };
+
+      const getEffectiveRadius = refr => refr ? RADIUS / (1 - K_REFRACTION) : RADIUS;
+
+      const computeEarthCurve = ({ h0_m, d0_km, refr } = {}) => {
+        const R = getEffectiveRadius(refr);
+
+        const h0_km = h0_m / 1000;
+        const d1_km = Math.sqrt(2 * R * h0_km + h0_km ** 2);
+
+        let h1_m = 0;
+        if (d0_km > d1_km) {
+          const rem = d0_km - d1_km;
+          h1_m = (Math.sqrt(rem * rem + R * R) - R) * 1000;
+        }
+        return { h1_m, d1_km };
+      };
+	  
+      const renderResults = () => {
+        const { h1_m, d1_km } = computeEarthCurve(state);
+        h1Output.textContent = formatInput(isMetric(state.unit) ? h1_m : mToFt(h1_m), 3);
+        d1Output.textContent = formatInput(isMetric(state.unit) ? d1_km : kmToMi(d1_km), 6);
+      };
+
+      const calculate = () => {
+        renderResults();
+        syncURL();
+      };
+
+      const setH0FromInput = () => {
+        const value = parsePositive(h0Input.value);
+        const ok = value !== null;
+        validateInput(h0Input, ok);
+        if (!ok) return false;
+        state.h0_m = isMetric(state.unit) ? value : ftToM(value);
+        return true;
+      };
+
+      const setD0FromInput = () => {
+        const value = parsePositive(d0Input.value);
+        const ok = value !== null;
+        validateInput(d0Input, ok);
+        if (!ok) return false;
+        state.d0_km = isMetric(state.unit) ? value : miToKm(value);
+        return true;
+      };
+
+      const debounce = (fn, ms = 500) => {
+        let t; return (...a) => {
+          clearTimeout(t);
+          t = setTimeout(() => fn(...a), ms);
+        };
+      };
+
+      const onH0Input = debounce(() => {
+        if (setH0FromInput()) calculate();
+      });
+      const onD0Input = debounce(() => {
+        if (setD0FromInput()) calculate();
+      });
+
+      h0Input.addEventListener('input', () => {
+        onH0Input();
+      });
+      d0Input.addEventListener('input', () => {
+        onD0Input();
+      });
+
+      unitBtns.forEach(btn => btn.addEventListener('click', () => {
+        if (btn.value === state.unit) return;
+        state.unit = btn.value;
+        renderInputs();
+        calculate();
+      }));
+
+      refr.addEventListener('change', () => {
+        state.refr = refr.checked;
+        calculate();
+      });
+
+      langSelect.addEventListener('change', () => {
+        lang = langSelect.value;
+
+        localStorage.setItem('lang', lang);
+
+        renderResults();
+        translatePage();
+        syncURL();
+      });
+
+      renderInputs();
+      calculate();
+
+      // --- Graph layout
+
+      const graphElements = document.querySelectorAll('#graph *');
+      const attrMobile = 'mobile';
+      const attrDesktop = 'desktop';
+      const attrMap = {
+        viewbox: 'viewBox',
+      };
+      const realAttribute = (attr) => attrMap[attr] ?? attr;
+
+      const setDataMobileAttributes = () => {
+        graphElements.forEach(el => {
+          for (const attr of el.getAttributeNames()) {
+            const prefix = `data-${attrDesktop}-`;
+            if (!attr.startsWith(prefix)) continue;
+
+            const realAttr = attr.slice(prefix.length);
+            const mobileAttr = `data-${attrMobile}-${realAttr}`;
+            if (!el.hasAttribute(mobileAttr)) {
+              el.setAttribute(mobileAttr, el.getAttribute(realAttribute(realAttr)));
+            }
+          }
+        });
+      };
+
+      const isMobile = window.matchMedia('(max-width: 899px)');
+
+      const applyLayout = () => {
+        const name = isMobile.matches ? attrMobile : attrDesktop;
+        const prefix = `data-${name}-`;
+        const prefixLength = prefix.length;
+        graphElements.forEach(el => {
+          for (const attr of el.getAttributeNames()) {
+            if (!attr.startsWith(prefix)) continue;
+
+            const realAttr = attr.slice(prefixLength);
+            el.setAttribute(realAttribute(realAttr), el.getAttribute(attr));
+          }
+        });
+      };
+
+      isMobile.addEventListener('change', applyLayout);
+
+      setDataMobileAttributes();
+      applyLayout();
+
+      // --- Theme switch
+
+      const themeBtn = document.getElementById('theme-btn');
+
+      const getInitialTheme = () => {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') return true;
+        if (saved === 'light') return false;
+        return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      };
+      let dark = getInitialTheme();
+
+      const renderTheme = () => {
+        document.documentElement.classList.toggle('dark', dark);
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      };
+
+      themeBtn.addEventListener('click', () => {
+        dark = !dark;
+        renderTheme();
+      });
+
+      renderTheme();
+    })();
+  </script>
+</body>
+</html>
